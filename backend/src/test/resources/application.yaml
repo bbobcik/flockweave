@@ -1,0 +1,9 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:flockweave-test;DB_CLOSE_DELAY=-1
+  jpa:
+    hibernate:
+      ddl-auto: validate
+flockweave:
+  bootstrap:
+    password-file: ""

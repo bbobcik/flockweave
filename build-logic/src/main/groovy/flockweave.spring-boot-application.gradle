@@ -1,0 +1,13 @@
+plugins {
+    id 'flockweave.java'
+    id 'org.springframework.boot'
+}
+
+def catalog = extensions.getByType(VersionCatalogsExtension).named('libs')
+
+dependencies {
+    implementation platform(catalog.findLibrary('spring-boot-bom').get())
+    annotationProcessor platform(catalog.findLibrary('spring-boot-bom').get())
+    annotationProcessor catalog.findLibrary('spring-boot-configuration-processor').get()
+    testImplementation catalog.findLibrary('spring-boot-starter-test').get()
+}

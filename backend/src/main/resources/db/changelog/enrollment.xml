@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="enrollment-1" author="flockweave">
+        <createTable tableName="fw_enrollment">
+            <column name="id" type="uuid"><constraints primaryKey="true"/></column>
+            <column name="label" type="varchar(80)"><constraints nullable="false"/></column>
+            <column name="proof" type="varchar(64)"/>
+            <column name="expires_at" type="timestamp with time zone"><constraints nullable="false"/></column>
+            <column name="approved_at" type="timestamp with time zone"/>
+            <column name="project_id" type="uuid"><constraints referencedTableName="fw_project" referencedColumnNames="id" foreignKeyName="fk_grant_project"/></column>
+            <column name="researcher_id" type="uuid"><constraints referencedTableName="fw_researcher" referencedColumnNames="id" foreignKeyName="fk_grant_researcher"/></column>
+            <column name="credential" type="varchar(64)"><constraints unique="true"/></column>
+            <column name="created_at" type="timestamp with time zone"/>
+            <column name="revoked_at" type="timestamp with time zone"/>
+            <column name="version" type="bigint"><constraints nullable="false"/></column>
+        </createTable>
+    </changeSet>
+</databaseChangeLog>

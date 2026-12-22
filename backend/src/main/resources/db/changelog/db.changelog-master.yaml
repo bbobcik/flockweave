@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/operator.xml
+  - include:
+      file: db/changelog/organization.xml
+  - include:
+      file: db/changelog/enrollment.xml
+  - include:
+      file: db/changelog/decisions.xml

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="organization-1" author="flockweave">
+        <createTable tableName="fw_project">
+            <column name="id" type="uuid"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="name" type="varchar(200)"><constraints nullable="false"/></column>
+            <column name="version" type="bigint"><constraints nullable="false"/></column>
+        </createTable>
+        <createTable tableName="fw_researcher">
+            <column name="id" type="uuid"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="name" type="varchar(200)"><constraints nullable="false"/></column>
+            <column name="version" type="bigint"><constraints nullable="false"/></column>
+        </createTable>
+        <createTable tableName="fw_membership">
+            <column name="id" type="uuid"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="project_id" type="uuid"><constraints nullable="false" foreignKeyName="fk_membership_project" references="fw_project(id)"/></column>
+            <column name="researcher_id" type="uuid"><constraints nullable="false" foreignKeyName="fk_membership_researcher" references="fw_researcher(id)"/></column>
+        </createTable>
+        <addUniqueConstraint tableName="fw_membership" columnNames="project_id,researcher_id" constraintName="uq_membership_project_researcher"/>
+    </changeSet>
+</databaseChangeLog>

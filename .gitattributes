@@ -1,0 +1,40 @@
+# Normalize text to LF; Windows scripts keep CRLF.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+gradlew text eol=lf
+
+# Useful diffs
+*.java text diff=java
+*.gradle text diff=java
+*.md text diff=markdown
+*.css text diff=css
+*.html text diff=html
+
+# Lockfiles: keep LF, hide noisy diffs
+package-lock.json text eol=lf -diff
+
+# Binary files
+*.jar binary
+*.class binary
+*.war binary
+*.zip binary
+*.gz binary
+*.tgz binary
+*.7z binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.pdf binary
+*.docx binary
+*.xlsx binary
+*.pptx binary
+*.jks binary
+*.p12 binary

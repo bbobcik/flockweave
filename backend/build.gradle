@@ -1,0 +1,42 @@
+plugins {
+    id 'flockweave.spring-boot-application'
+    alias(libs.plugins.lombok)
+}
+
+dependencies {
+    // javac checks annotation types in Spring and Jakarta class files with -Xlint:classfile.
+    compileOnly libs.kotlin.stdlib
+    compileOnly libs.cdi.api
+    testCompileOnly libs.kotlin.stdlib
+    testCompileOnly libs.cdi.api
+    implementation libs.para.core
+    implementation libs.para.spring
+    annotationProcessor libs.para.enum.processor
+    implementation libs.pennant.api
+    runtimeOnly libs.pennant.runtime
+    implementation libs.bundles.spring.web
+    implementation libs.spring.boot.starter.security
+    implementation libs.bundles.persistence
+    annotationProcessor libs.hibernate.processor
+    runtimeOnly libs.h2
+
+    implementation libs.jackson.databind
+    implementation libs.threeten.extra
+    implementation libs.mcp
+    implementation libs.json.schema.validator
+    implementation libs.commonmark
+    implementation libs.caffeine
+    implementation libs.bundles.resilience4j
+
+    testImplementation libs.para.test
+    testImplementation libs.spring.security.test
+    testImplementation libs.awaitility
+}
+
+// npm owns the Vue build. Spring Boot serves its output from the classpath.
+def frontend = rootProject.layout.projectDirectory.dir('frontend')
+tasks.named('processResources') {
+    from(frontend.dir('dist')) {
+        into 'static'
+    }
+}

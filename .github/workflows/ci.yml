@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  repository:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Check repository and commit subjects
+        run: |
+          base=""
+          if [ -n "${GITHUB_BASE_REF:-}" ]; then
+            base="origin/${GITHUB_BASE_REF}"
+          else
+            before="$(jq -r '.before // empty' "$GITHUB_EVENT_PATH")"
+            if git cat-file -e "${before}^{commit}" 2>/dev/null; then base="$before"; fi
+          fi
+          bash tools/check-repository.sh --ci "$base"
+
+  gradle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: actions/setup-node@v6
+        if: hashFiles('frontend/index.html') != ''
+        with:
+          node-version: "24"
+      - name: Build assets for Spring Boot
+        if: hashFiles('frontend/index.html') != ''
+        working-directory: frontend
+        run: npm ci && npm run build
+      - run: ./gradlew build
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint:oxlint && npm run lint:eslint
+      - name: Check UI sources
+        if: hashFiles('frontend/src/**') != ''
+        run: npm run type-check && npm run lint:deps && npm run test:unit -- --run

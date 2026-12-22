@@ -1,0 +1,81 @@
+# ------------------------------------------------------------------------------
+# Local configuration; sanitized examples stay versioned
+.env
+.env.*
+!.env.example
+application-local.properties
+application-local.yaml
+application-local.yml
+local.properties
+*.local.properties
+
+# ------------------------------------------------------------------------------
+# Credentials
+*.secret.*
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+
+# ------------------------------------------------------------------------------
+# Operating system metadata
+.DS_Store
+Thumbs.db
+[Dd]esktop.ini
+
+# ------------------------------------------------------------------------------
+# IDE and agent settings, caches and worktrees
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+.project
+.classpath
+.settings/
+.claude/settings.local.json
+.claude/worktrees/
+.worktrees/
+
+# ------------------------------------------------------------------------------
+# JVM build outputs
+.gradle/
+.kotlin/
+build/
+!**/src/**/build/
+out/
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+*.war
+*.ear
+
+# ------------------------------------------------------------------------------
+# Frontend dependencies, caches and generated output
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+.eslintcache
+coverage/
+test-results/
+playwright-report/
+**/playwright/.auth/
+
+# ------------------------------------------------------------------------------
+# Local runtime data and scratch
+/.local/
+*/**/.local/
+/.machine_env/
+logs/
+*.log
+*.dump
+*.mv.db
+*.trace.db
+*.lock.db
+hs_err_pid*
+replay_pid*
+tmp/
+*.tmp
+*.swp
+*~
