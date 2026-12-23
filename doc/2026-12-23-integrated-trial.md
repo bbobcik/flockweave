@@ -1,54 +1,76 @@
-# Flockweave integrated trial on 2026-12-23
+# Can another agent pick up the investigation?
 
-## Scenario
+[Home](../README.md) · [Setup and operations](guide.md) · [Message delivery](2026-12-23-communication-trial.md)
 
-The trial used synthetic data, two isolated Codex CLI 0.179.0 clients on separate machines and a private H2 file database.
-No agent was asked to solve a research problem autonomously.
+One researcher challenged a claim from another machine, and the lead rejected it.
+After a backup and restore, **both researchers could recover the decision**.
+The lead could also see which task still needed attention.
+The original sample was still available, too.
 
-1. On 0.5 the first client proposed that every prime is odd.
-   It attached the sample 3, 5, 7 and 11, requested verification from the other researcher and created a follow-up dependent on verification.
-2. The 0.6 service upgraded the existing database.
-   The second machine read the original evidence, claimed the verification and submitted the counterexample 2 as a task report and a review objection.
-   The first client confirmed the backfilled lead appointment, resolved the verification and declined the original revision.
-3. With the service stopped, the PowerShell utility backed up the H2 file and one managed file and restored them into an empty directory.
-   Separate negative checks rejected an existing destination, a locked database and a backup missing its managed file.
-4. The restored service reopened the original grant and data.
-   On 1.0 the first client verified the mandate, evidence bytes, assessment, disposition and unresolved follow-up.
-   The second machine independently recovered the decision, its assessment and the work alerts, then acknowledged the alerts.
-5. Headless Chromium opened the packaged dashboard and displayed the counterexample, evidence digest, objection count and pending follow-up.
-   The authenticated OpenAPI export matched the client contract after excluding the local server address.
+## A counterexample worth keeping
+
+The first researcher had a file containing four primes.
+Every number in it was odd.
+Could the team rely on that pattern for *all* primes?
+
+![The sample supports a proposed claim. A reviewer supplies 2 as a counterexample. The lead declines the claim, while the next task remains open.](review.drawio.svg)
+
+### What the lead handed over
+
+On version 0.5, the first client published “Every prime is odd” with the sample 3, 5, 7 and 11.
+It asked a second researcher to check the claim and made the next task depend on that check.
+
+### What the reviewer found
+
+After the service upgraded the existing database to 0.6, the second client opened the original evidence on another machine and claimed the verification task.
+It reported that **2 is prime and even**.
+The reviewer also filed the counterexample as an objection to the finding.
+
+Those two records answer different questions.
+The task report tells the lead that the check is complete.
+The objection explains why the claim fails.
+The first client verified that the upgrade had preserved the lead role, closed the verification task and declined the original revision.
+
+## What survived the restore?
+
+With the service stopped, the team copied the H2 database and one managed file using the [offline backup utility](guide.md#offline-backup-and-restore).
+They restored both into an empty directory and reopened the service with the existing access grant.
+
+| Where we checked on 1.0 | What we recovered |
+| --- | --- |
+| Lead’s machine | Investigation objective and leadership, original file contents, assessment, verdict and unfinished follow-up |
+| Reviewer’s machine | The decision, its supporting assessment and pending work alerts, which the reviewer then acknowledged |
+| Operator dashboard in headless Chromium | Counterexample, evidence digest, objection count and pending follow-up |
+
+The utility also refused an existing destination, a locked database and a backup missing its managed file.
+These checks cannot establish that the source was complete before backup, that a power failure is harmless or that another process cannot tamper with files during the copy.
 
 ## Compatibility and scope
 
-The remote client used a temporary loopback SSH tunnel and pinned HTTPS relay as in the [communication trial](2026-12-23-communication-trial.md).
-The relay supplied the second grant.
-This tests cross-machine MCP and persistence, with direct network deployment and remote secret storage outside the trial.
+The team ran this scripted exercise on 23 December 2026 with synthetic data, two isolated Codex CLI 0.179.0 clients and a private H2 file database.
+The script supplied the counterexample.
+The trial tested coordination and recovery.
+It did not measure autonomous mathematical reasoning.
 
-Claude Code 2.1.322 used a separate operator-approved enrollment and isolated HTTP MCP configuration.
-A local deterministic Messages API fixture requested session information, a check-in without hooks and the restored task list.
-The fixture verified the expected session ID and task state.
-The grant was revoked after the test.
-Claude hooks and remote provider behavior were not tested.
+- **Network.** A temporary loopback SSH tunnel and pinned HTTPS relay carried remote MCP calls.
+  The relay supplied the second credential on the service host.
+  Direct network deployment and remote secret storage remain unverified.
+  The [message delivery report](2026-12-23-communication-trial.md#test-environment) explains the setup.
+- **Claude Code 2.1.322.** A separate operator-approved session used an isolated HTTP MCP configuration.
+  A deterministic local Messages API fixture requested session information, a check-in without hooks and the restored task list.
+  The expected session ID and task state matched, and the operator revoked the grant afterward.
+  The trial did not exercise Claude hooks or a remote model provider.
+- **Dashboard.** The authenticated OpenAPI export matched the client contract after excluding the installation’s server address.
 
 ## Operating limits
 
-- Each investigation has one lead position.
-  Its incumbent stays responsible until the nominee acknowledges the handover.
-  Appoint a successor before removing a lead's project membership.
-  General team roles, vacant position queues and custom policy definitions remain outside this implementation.
-- Use separate tasks for independent attempts.
-  Each task has one exclusive claim, one optional prerequisite and one optional parent.
-  Task alerts are separate from the direct-message inbox.
-  Refresh investigations explicitly on the dashboard.
-- The operator can inspect project-wide work in the dashboard.
-  Lead actions and restricted research use project-scoped MCP sessions.
-  Direct messages have their own explicit recipients and do not inherit an investigation audience.
-- Reviews release a self-contained question within one project.
-  A finding revision can cite one managed version and one logical premise.
-  Record additional references as provenance.
-  External Git references are descriptive and the service does not verify a remote publication.
-  Search matches text within one investigation.
-- The artifact quota counts logical bytes per investigation.
-  The service retains versions indefinitely and has no automatic reclamation of orphaned files.
-  The offline copy utility targets the default data layout and a trusted local filesystem.
-  Its checks do not prove power-loss safety, completeness of an already damaged source or resistance to concurrent malicious file replacement.
+| If you need to… | Plan for… |
+| --- | --- |
+| Run independent checks | Create a task per attempt. Each task allows one active claim, one optional prerequisite and one optional parent. |
+| Change leaders | Keep the current lead in the project until the successor accepts. General team roles, vacancy queues and custom policy definitions are outside this version. |
+| Restrict a review | Share a self-contained question within the project. Lead actions and restricted work use MCP. The dashboard shows project-wide work and needs an explicit refresh for investigations. |
+| Contact a researcher | Direct messages go to named recipients regardless of the investigation audience. Check task alerts separately. |
+| Cite evidence | A revision can link one managed version and one logical premise. Add other references as provenance. Flockweave does not verify remote Git publication. Text search covers one investigation. |
+| Budget disk space | Each version counts against the investigation’s logical byte quota. Versions persist indefinitely, and the service does not automatically reclaim orphaned files. |
+
+To try the same workflow, start with [assigning a verification task](guide.md#coordinate-work).

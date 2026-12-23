@@ -1,8 +1,14 @@
 # Flockweave scope and high-level architecture
 
+This document records the original design and the checks proposed for each release.
+For instructions, start with the [operator guide](guide.md).
+For results, see [message delivery across machines](2026-12-23-communication-trial.md) and [review and recovery](2026-12-23-integrated-trial.md).
+
+## What should survive a handover?
+
 Flockweave lets researchers working in separate chats on different machines coordinate an investigation without asking a human to relay each update.
 The project owner can see what changed, what evidence supports a result and where a decision is needed.
-The record survives the loss of a chat or a machine.
+If a researcher loses a chat or client machine, a successor should be able to recover the work from the coordinator.
 
 Approved on 2026-12-23, including the operating defaults, trial clients and milestone acceptance criteria.
 The [project foundation](adr/0001-project-foundation.md) records the accepted technology choices.
