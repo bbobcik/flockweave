@@ -1,0 +1,104 @@
+name: Publish container images
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+env:
+  RELEASE_TAG: ${{ github.event.release.tag_name }}
+  PRERELEASE: ${{ github.event.release.prerelease }}
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - name: Validate release
+        run: |
+          node --test tools/image-release.test.mts
+          version=$(node tools/image-release.mts version)
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Build dashboard
+        working-directory: frontend
+        run: npm ci && npm run type-check && npm run lint && npm run test:unit -- --run && npm run build
+      - run: ./gradlew build
+      - name: Build and verify Linux AMD64 image
+        run: |
+          docker build --platform linux/amd64 --build-arg VERSION="$VERSION" \
+            --build-arg REVISION="$GITHUB_SHA" -t "flockweave-release:$VERSION" .
+          export FLOCKWEAVE_IMAGE=flockweave-release FLOCKWEAVE_VERSION="$VERSION" FLOCKWEAVE_PORT=0
+          export COMPOSE_PROJECT_NAME="verify-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          trap 'docker compose down -v' EXIT
+          docker compose up --pull never --wait --wait-timeout 120
+          docker compose exec -T flockweave test -w /var/lib/flockweave
+          docker save "flockweave-release:$VERSION" -o image.tar
+          sha256sum image.tar > image.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-image
+          path: |
+            image.tar
+            image.sha256
+          retention-days: 7
+
+  publish:
+    needs: image
+    runs-on: ubuntu-latest
+    environment: release
+    strategy:
+      fail-fast: false
+      matrix:
+        registry: [docker.io, ghcr.io]
+    concurrency:
+      group: publish-${{ matrix.registry }}
+      queue: max
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-image
+      - name: Verify and load the build
+        run: |
+          sha256sum -c image.sha256
+          docker load -i image.tar
+      - name: Sign in to Docker Hub
+        if: matrix.registry == 'docker.io'
+        env:
+          USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
+          TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: printf '%s' "$TOKEN" | docker login docker.io --username "$USERNAME" --password-stdin
+      - name: Sign in to GHCR
+        if: matrix.registry == 'ghcr.io'
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - name: Publish and verify tags
+        env:
+          REGISTRY: ${{ matrix.registry }}
+        run: node tools/image-release.mts "$REGISTRY/bbobcik/flockweave"
+      - name: Clear credentials
+        if: always()
+        env:
+          REGISTRY: ${{ matrix.registry }}
+        run: docker logout "$REGISTRY"
