@@ -68,7 +68,7 @@ class SessionTools {
     McpStatelessSyncServer sessionServer(ServletRegistrationBean<HttpServletStatelessServerTransport> registration,
             JsonMapper mapper, CommunicationTools communication) {
         return McpServer.sync(registration.getServlet())
-                .serverInfo("flockweave", "0.5.0")
+                .serverInfo("flockweave", "0.6.0")
                 .capabilities(McpSchema.ServerCapabilities.builder().tools(false).build())
                 .tools(tool("session_info", "Read the current session and scope", mapper, access ->
                                 Map.of("sessionId", access.id(), "researcherId", access.researcherId(),

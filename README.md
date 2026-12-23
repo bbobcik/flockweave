@@ -45,7 +45,7 @@ On first start set `FLOCKWEAVE_BOOTSTRAP_PASSWORD_FILE` to the absolute path of 
 Start the executable JAR with Java 25.
 
 ```sh
-java -jar backend/build/libs/backend-0.5.0-SNAPSHOT.jar
+java -jar backend/build/libs/backend-0.6.0-SNAPSHOT.jar
 ```
 
 Open [the dashboard](http://127.0.0.1:8080/) and sign in as `operator`.
@@ -175,6 +175,23 @@ The lead uses `decide_revision` to record a rationale and an operational verdict
 The reviewer can see the verdict for the released version.
 Use `review_history` inside the investigation to inspect the rationale, individual assessments and paths to disputed premises.
 A revised finding starts without a decision.
+
+## Hand over leadership
+
+The lead position belongs to the investigation.
+Use `read_mandate` to see the objective, effective appointments, accepted handovers and pending proposals.
+Contributors can use `propose_objective` to explain a change of direction.
+The current objective stays in effect until the lead approves a proposal through `decide_proposal`.
+Approval fails if the objective has changed since submission.
+
+Use `nominate_lead` with a successor and explicit handover instructions.
+This immediately shares the investigation title and instructions with the nominee.
+Replace the offer by nominating again or use `withdraw_nomination`.
+The nominee calls `list_handovers` and `accept_handover` to assume authority.
+The transfer ends the predecessor's appointment in the same transaction.
+Personal messages, invitations and assignments stay with their original recipients.
+Review outstanding tasks with `list_tasks` and explicitly use `redirect_task` to change priority or assignee.
+Include the active attempt ID to displace it and check for overlap before starting new work.
 
 ## Auderis libraries
 

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="succession-1" author="flockweave">
+        <sql><![CDATA[
+CREATE TABLE fw_appointment (
+    id UUID PRIMARY KEY, investigation_id UUID NOT NULL REFERENCES fw_investigation, researcher_id UUID NOT NULL,
+    session_id UUID NOT NULL, started_at TIMESTAMP WITH TIME ZONE NOT NULL, ended_at TIMESTAMP WITH TIME ZONE
+);
+INSERT INTO fw_appointment (id, investigation_id, researcher_id, session_id, started_at)
+    SELECT RANDOM_UUID(), id, lead_id, session_id, created_at FROM fw_investigation;
+CREATE TABLE fw_handover (
+    id UUID PRIMARY KEY, investigation_id UUID NOT NULL REFERENCES fw_investigation, predecessor_id UUID NOT NULL,
+    successor_id UUID NOT NULL, instructions VARCHAR(4000) NOT NULL, offered_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    session_id UUID NOT NULL, accepted_at TIMESTAMP WITH TIME ZONE, cancelled_at TIMESTAMP WITH TIME ZONE
+);
+CREATE TABLE fw_proposal (
+    id UUID PRIMARY KEY, investigation_id UUID NOT NULL REFERENCES fw_investigation, author_id UUID NOT NULL,
+    session_id UUID NOT NULL, proposed_at TIMESTAMP WITH TIME ZONE NOT NULL, objective VARCHAR(4000) NOT NULL,
+    reason VARCHAR(4000) NOT NULL, prior_objective VARCHAR(4000) NOT NULL, accepted BOOLEAN,
+    decision_reason VARCHAR(4000), decided_by UUID, decided_at TIMESTAMP WITH TIME ZONE, decided_session UUID
+);
+        ]]></sql>
+    </changeSet>
+</databaseChangeLog>

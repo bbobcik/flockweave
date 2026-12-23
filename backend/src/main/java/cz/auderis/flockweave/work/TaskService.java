@@ -73,6 +73,25 @@ public class TaskService {
                 (row, index) -> row.getObject(1, UUID.class), investigation).stream().map(id -> find(investigation, id)).toList();
     }
 
+    /** Changes priority and direction, fencing any displaced attempt with its exact ID. */
+    public View redirect(Access access, UUID investigation, UUID task, @Nullable UUID attempt,
+            @Nullable UUID recipient, int priority, String reason) {
+        requireLead(access, investigation);
+        final View current = find(investigation, task);
+        if (priority < 0 || priority > 100 || "RESOLVED".equals(current.state())
+                || !java.util.Objects.equals(current.attemptId(), attempt)
+                || (recipient != null && projects.findMembership(access.projectId(), recipient).isEmpty())) {
+            throw new IllegalArgumentException("Invalid reassignment");
+        }
+        if (attempt != null && !java.util.Objects.equals(current.holderId(), recipient)) {
+            reopen(task);
+            recordEvent(task, attempt, access, "DISPLACED", "Previous work may still be running", current.holderId());
+        }
+        db.update("UPDATE fw_task SET directed_to = ?, priority = ? WHERE id = ?", recipient, priority, task);
+        recordEvent(task, attempt, access, "REDIRECTED", valid(reason), recipient);
+        return find(investigation, task);
+    }
+
     /** Starts an exclusive attempt on eligible work. */
     public View claim(Access access, UUID investigation, UUID task, int checkpointMinutes) {
         lock(access, investigation);

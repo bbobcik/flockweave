@@ -47,6 +47,10 @@ public class InvestigationService {
                 INSERT INTO fw_investigation (id, project_id, lead_id, title, objective, created_at, session_id, limited)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """, id, access.projectId(), access.researcherId(), title, objective, clock.instant(), access.id(), limited);
+        db.update("""
+                INSERT INTO fw_appointment (id, investigation_id, researcher_id, session_id, started_at)
+                VALUES (?, ?, ?, ?, ?)
+                """, UUID.randomUUID(), id, access.researcherId(), access.id(), clock.instant());
         return require(access, id);
     }
 

@@ -19,3 +19,5 @@ databaseChangeLog:
       file: db/changelog/findings.xml
   - include:
       file: db/changelog/review.xml
+  - include:
+      file: db/changelog/succession.xml
