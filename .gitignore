@@ -64,6 +64,9 @@ playwright-report/
 
 # ------------------------------------------------------------------------------
 # Local runtime data and scratch
+/backups/
+/storage/
+/data/
 /.local/
 */**/.local/
 /.machine_env/

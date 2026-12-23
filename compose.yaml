@@ -1,0 +1,33 @@
+x-runtime: &runtime
+  image: ${FLOCKWEAVE_IMAGE:-bbobcik/flockweave}:${FLOCKWEAVE_VERSION:-latest}
+  platform: linux/amd64
+  security_opt:
+    - no-new-privileges:true
+  cap_drop: [ALL]
+
+services:
+  flockweave:
+    <<: *runtime
+    ports:
+      - "${FLOCKWEAVE_BIND:-127.0.0.1}:${FLOCKWEAVE_PORT:-8080}:8080"
+    volumes:
+      - "${FLOCKWEAVE_DATA:-flockweave-data}:/var/lib/flockweave"
+    stop_grace_period: 45s
+
+  maintenance:
+    <<: *runtime
+    profiles: [maintenance]
+    command: ["help"]
+    network_mode: none
+    healthcheck:
+      disable: true
+    volumes:
+      - "${FLOCKWEAVE_DATA:-flockweave-data}:/var/lib/flockweave"
+      - type: bind
+        source: ${FLOCKWEAVE_BACKUPS:-./backups}
+        target: /backups
+        bind:
+          create_host_path: false
+
+volumes:
+  flockweave-data: {}

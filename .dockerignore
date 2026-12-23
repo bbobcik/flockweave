@@ -1,0 +1,4 @@
+**
+!LICENSE
+!backend/build/libs/backend-*.jar
+backend/build/libs/*-plain.jar
