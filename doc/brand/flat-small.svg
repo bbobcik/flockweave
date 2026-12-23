@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 16 16" role="img">
+<title>Flockweave — small icon</title>
+<circle cx="8" cy="8" r="8" fill="#638b92"/>
+<path fill="#ebc797" d="M1 9Q0 6 4 6L8 5L9 10Q8 14 5 13Q1 14 1 9Z"/>
+<path fill="#e69b2d" d="M8 10Q8 6 12 6Q16 6 15 10Q15 13 12 13Q10 16 8 13Z"/>
+<path fill="#ffefd2" d="M4 5Q3 2 6 2Q8 0 10 2Q14 2 12 6Q10 8 8 7Q5 8 4 5Z"/>
+<g fill="#203038">
+  <g id="face">
+    <path d="M2.5 8Q0 8 1 7L3 6.5Q4 6 5 6.5Q7 5 7 6.5L6 7.5Z"/>
+    <ellipse cx="4" cy="8.5" rx="2.1" ry="2.3"/>
+    <g fill="white"><circle cx="3" cy="8" r=".58"/><circle cx="5" cy="8" r=".58"/></g>
+  </g>
+  <use href="#face" transform="translate(10 4.5) scale(-1 1) translate(-4 -8.5)"/>
+  <use href="#face" transform="translate(10 11.5) rotate(25) translate(-4 -8.5)"/>
+</g>
+</svg>

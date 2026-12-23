@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="536" viewBox="0 0 1536 536" role="img">
+<title>Flockweave — nordic banner</title>
+<defs>
+<linearGradient id="ivory" x1="20%" y1="0%" x2="65%" y2="100%"><stop stop-color="#fff6df"/><stop offset="1" stop-color="#f2d5ae"/></linearGradient>
+<linearGradient id="sand" x1="20%" y1="0%" x2="65%" y2="100%"><stop stop-color="#ffe3bb"/><stop offset="1" stop-color="#d8a873"/></linearGradient>
+<linearGradient id="gold" x1="20%" y1="0%" x2="65%" y2="100%"><stop stop-color="#ffbf49"/><stop offset="1" stop-color="#cf7712"/></linearGradient>
+<linearGradient id="ink" x1="20%" y1="0%" x2="65%" y2="100%"><stop stop-color="#334349"/><stop offset="1" stop-color="#111e24"/></linearGradient>
+<linearGradient id="sky" x1="20%" y1="0%" x2="65%" y2="100%"><stop stop-color="#507c87"/><stop offset="1" stop-color="#a6bdb3"/></linearGradient>
+<filter id="shadow" x="-35%" y="-35%" width="180%" height="190%" color-interpolation-filters="sRGB"><feDropShadow dx="3" dy="9" stdDeviation="7" flood-color="#20160b" flood-opacity=".35"/></filter>
+<path id="fleece" d="M-141 -12 C-157 -62 -119 -91 -85 -85 C-72 -122 -29 -127 -4 -106 C25 -136 71 -118 81 -91 C122 -97 152 -58 138 -25 C167 1 152 51 117 58 C113 96 78 115 45 100 C24 132 -20 130 -38 105 C-72 127 -116 100 -113 68 C-153 63 -173 19 -141 -12Z"/>
+<mask id="hem" x="-200" y="-180" width="400" height="360" maskUnits="userSpaceOnUse"><use href="#fleece" fill="white"/><use href="#fleece" transform="translate(-12 -18)" fill="black"/></mask>
+</defs>
+<rect width="1536" height="536" fill="url(#sky)"/>
+<g>
+<circle cx="1434" cy="114" r="51" fill="#eab152"/>
+<path d="M-10 312 Q115 277 231 310 T481 330 T836 349 Q966 364 1070 319 T1365 329 L1550 313V560H-10Z" fill="#aabfb4"/>
+<path d="M-10 340 Q119 390 260 346 T558 377 Q730 439 1011 372 T1540 325V560H-10Z" fill="#829e95"/>
+<path fill="#183d3b" d="M1288 347V313C1251 306 1280 162 1291 162S1327 306 1295 313V347Z M1330 326V313C1302 302 1326 196 1334 196S1362 304 1337 313V326Z"/>
+<path d="M-10 323 C300 339 472 521 754 473 S1230 273 1546 289V560H-10Z" fill="#91a789"/>
+<path d="M-10 398 C364 369 582 648 1006 491 Q1348 365 1546 375V560H-10Z" fill="#486e62"/>
+<path d="M-10 476 C358 386 512 667 948 550 Q1363 407 1546 422V560H-10Z" fill="#203f3c"/>
+</g>
+<g transform="translate(768 268) scale(.82) translate(-736 -270)">
+<g id="sand-sheep">
+<path stroke="url(#ink)" stroke-width="27" stroke-linecap="round" d="M628 472L670 502 M673 458L708 483"/>
+<g transform="translate(608 350) rotate(-53)" filter="url(#shadow)">
+<use href="#fleece" fill="url(#sand)"/>
+<use href="#fleece" mask="url(#hem)" fill="#703407" opacity=".19"/>
+</g>
+</g>
+<g id="gold-sheep">
+<path stroke="url(#ink)" stroke-width="27" stroke-linecap="round" d="M955 287L983 221 M987 313L1022 259"/>
+<g transform="translate(879 385) rotate(-48)" filter="url(#shadow)">
+<use href="#fleece" fill="url(#gold)"/>
+<use href="#fleece" mask="url(#hem)" fill="#703407" opacity=".19"/>
+</g>
+</g>
+<g id="ivory-sheep">
+<path stroke="url(#ink)" stroke-width="27" stroke-linecap="round" d="M657 92L563 126 M655 132L576 169"/>
+<g transform="translate(758 155) rotate(15)" filter="url(#shadow)">
+<use href="#fleece" fill="url(#ivory)"/>
+<use href="#fleece" mask="url(#hem)" fill="#703407" opacity=".19"/>
+</g>
+</g>
+<g transform="translate(595 281) rotate(-30)" fill="url(#ink)" filter="url(#shadow)">
+<path d="M-28 -27 C-53 -52 -111 -57 -104 -32 C-97 -10 -60 -10 -28 -27Z M27 -25 C55 -46 101 -42 99 -21 C96 2 58 -3 27 -25Z"/>
+<ellipse rx="51" ry="62"/>
+<g fill="#fff1d7" transform="rotate(4)"><circle cx="-13" cy="-11" r="7.5"/><circle cx="13" cy="-11" r="7.5"/></g>
+</g>
+<g transform="translate(776 409) rotate(61)" fill="url(#ink)" filter="url(#shadow)">
+<path d="M-28 -27 C-53 -52 -111 -57 -104 -32 C-97 -10 -60 -10 -28 -27Z M27 -25 C55 -46 101 -42 99 -21 C96 2 58 -3 27 -25Z"/>
+<ellipse rx="51" ry="62"/>
+<g fill="#fff1d7" transform="rotate(-12)"><circle cx="-13" cy="-11" r="7.5"/><circle cx="13" cy="-11" r="7.5"/></g>
+</g>
+<g transform="translate(854 184) rotate(12)" fill="url(#ink)" filter="url(#shadow)">
+<path d="M-28 -27 C-53 -52 -111 -57 -104 -32 C-97 -10 -60 -10 -28 -27Z M27 -25 C55 -46 101 -42 99 -21 C96 2 58 -3 27 -25Z"/>
+<ellipse rx="51" ry="62"/>
+<g fill="#fff1d7" transform="rotate(0)"><circle cx="-13" cy="-11" r="7.5"/><circle cx="13" cy="-11" r="7.5"/></g>
+</g>
+</g>
+</svg>

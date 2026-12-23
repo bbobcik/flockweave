@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="536" height="536" viewBox="500 0 536 536" role="img">
+<title>Flockweave — outline mark</title>
+<defs>
+<path id="fleece" d="M-141 -12 C-157 -62 -119 -91 -85 -85 C-72 -122 -29 -127 -4 -106 C25 -136 71 -118 81 -91 C122 -97 152 -58 138 -25 C167 1 152 51 117 58 C113 96 78 115 45 100 C24 132 -20 130 -38 105 C-72 127 -116 100 -113 68 C-153 63 -173 19 -141 -12Z"/>
+</defs>
+<g transform="translate(768 268) scale(.82) translate(-736 -270)">
+<g id="sand-sheep">
+<path stroke="black" stroke-width="27" stroke-linecap="round" d="M628 472L670 502 M673 458L708 483"/>
+<g transform="translate(608 350) rotate(-53)">
+<use href="#fleece" fill="white" stroke="black" stroke-width="8"/>
+</g>
+</g>
+<g id="gold-sheep">
+<path stroke="black" stroke-width="27" stroke-linecap="round" d="M955 287L983 221 M987 313L1022 259"/>
+<g transform="translate(879 385) rotate(-48)">
+<use href="#fleece" fill="white" stroke="black" stroke-width="8"/>
+</g>
+</g>
+<g id="ivory-sheep">
+<path stroke="black" stroke-width="27" stroke-linecap="round" d="M657 92L563 126 M655 132L576 169"/>
+<g transform="translate(758 155) rotate(15)">
+<use href="#fleece" fill="white" stroke="black" stroke-width="8"/>
+</g>
+</g>
+<g transform="translate(595 281) rotate(-30)" fill="black">
+<path d="M-28 -27 C-53 -52 -111 -57 -104 -32 C-97 -10 -60 -10 -28 -27Z M27 -25 C55 -46 101 -42 99 -21 C96 2 58 -3 27 -25Z"/>
+<ellipse rx="51" ry="62"/>
+<g fill="white" transform="rotate(4)"><circle cx="-13" cy="-11" r="7.5"/><circle cx="13" cy="-11" r="7.5"/></g>
+</g>
+<g transform="translate(776 409) rotate(61)" fill="black">
+<path d="M-28 -27 C-53 -52 -111 -57 -104 -32 C-97 -10 -60 -10 -28 -27Z M27 -25 C55 -46 101 -42 99 -21 C96 2 58 -3 27 -25Z"/>
+<ellipse rx="51" ry="62"/>
+<g fill="white" transform="rotate(-12)"><circle cx="-13" cy="-11" r="7.5"/><circle cx="13" cy="-11" r="7.5"/></g>
+</g>
+<g transform="translate(854 184) rotate(12)" fill="black">
+<path d="M-28 -27 C-53 -52 -111 -57 -104 -32 C-97 -10 -60 -10 -28 -27Z M27 -25 C55 -46 101 -42 99 -21 C96 2 58 -3 27 -25Z"/>
+<ellipse rx="51" ry="62"/>
+<g fill="white" transform="rotate(0)"><circle cx="-13" cy="-11" r="7.5"/><circle cx="13" cy="-11" r="7.5"/></g>
+</g>
+</g>
+</svg>
