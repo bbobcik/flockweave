@@ -87,10 +87,48 @@ class SessionToolsTest {
         }
     }
 
-    private HttpResponse<String> call(HttpClient client, String token, String arguments) throws Exception {
+    @Test
+    void shouldSignalUrgentRequestsUntilAcknowledged() throws Exception {
+        // Given
+        final UUID project = projects.createProject("Trial").id();
+        final UUID alice = projects.createResearcher("Alice").id();
+        final UUID bob = projects.createResearcher("Bob").id();
+        final String sender = enroll(project, alice);
+        final String receiver = enroll(project, bob);
         final String body = """
-                {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"session_info","arguments":%s}}
-                """.formatted(arguments);
+                {"clientId":"%s","recipientId":"%s","kind":"REQUEST","urgent":true,"body":"Review proof"}
+                """.formatted(UUID.randomUUID(), bob);
+        try (final HttpClient client = HttpClient.newHttpClient()) {
+            // When
+            final String sent = tool(client, sender, "send_message", body).body();
+            // Then
+            assertThat(sent).contains("Review proof");
+            assertThat(tool(client, receiver, "check_notifications", "{}").body())
+                    .contains("additionalContext").doesNotContain("Review proof");
+            assertThat(tool(client, receiver, "inbox", "{}").body()).contains("Review proof");
+            final UUID id = database.queryForObject("select id from fw_communication where project_id = ?", UUID.class, project);
+            final String ack = "{\"messageId\":\"" + id + "\"}";
+            assertThat(tool(client, receiver, "acknowledge", ack).body()).contains("acknowledgedAt");
+            assertThat(tool(client, receiver, "check_notifications", "{}").body()).doesNotContain("additionalContext");
+        }
+    }
+
+    private String enroll(UUID project, UUID researcher) {
+        projects.addMember(project, researcher);
+        final String proof = EnrollmentService.secret();
+        final UUID id = grants.request("Trial", proof).id();
+        grants.approve(id, project, researcher);
+        return grants.redeem(id, proof);
+    }
+
+    private HttpResponse<String> call(HttpClient client, String token, String arguments) throws Exception {
+        return tool(client, token, "session_info", arguments);
+    }
+
+    private HttpResponse<String> tool(HttpClient client, String token, String name, String arguments) throws Exception {
+        final String body = """
+                {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"%s","arguments":%s}}
+                """.formatted(name, arguments);
         final HttpRequest.Builder request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/mcp"))
                 .header("Content-Type", "application/json").header("Accept", "application/json, text/event-stream")
                 .POST(HttpRequest.BodyPublishers.ofString(body));

@@ -89,6 +89,27 @@ public class ProjectService {
                 .map(this::summary);
     }
 
+    /** Serializes project-scoped operations within the caller's transaction. */
+    @PreAuthorize("permitAll()")
+    public void lockProject(UUID projectId) {
+        if (projects.lockById(projectId).isEmpty()) {
+            throw new IllegalArgumentException("Project unavailable");
+        }
+    }
+
+    /** Lists the directory of a project for a current member. */
+    @PreAuthorize("permitAll()")
+    @Transactional(readOnly = true)
+    public List<ResearcherSummary> directory(UUID projectId, UUID memberId) {
+        if (memberships.findByProjectIdAndResearcherId(projectId, memberId).isEmpty()) {
+            throw new IllegalArgumentException("Project unavailable");
+        }
+        return memberships.findByProjectId(projectId).stream()
+                .map(Membership::researcher)
+                .map(researcher -> new ResearcherSummary(researcher.id(), researcher.name()))
+                .toList();
+    }
+
     private ProjectSummary summary(Project project) {
         final List<UUID> ids = memberships.findByProjectId(project.id()).stream()
                 .map(Membership::researcher)

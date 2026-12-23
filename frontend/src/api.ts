@@ -1,4 +1,5 @@
 import {
+  ActivityControllerService,
   EnrollmentControllerService,
   OpenAPI,
   OperatorControllerService,
@@ -123,4 +124,64 @@ export async function approve(id: string, researcherId: string, projectId: strin
 }
 export async function revoke(id: string): Promise<void> {
   await call(() => EnrollmentControllerService.revokeSession(id))
+}
+
+export async function projectActivity(projectId: string): Promise<import('./models').Activity> {
+  const result = await call(() => ActivityControllerService.projectActivity(projectId))
+  if (!Array.isArray(result.participants) || !Array.isArray(result.messages)) return invalid()
+  const participants = result.participants.map((value) => {
+    if (
+      typeof value.researcherId !== 'string' ||
+      typeof value.name !== 'string' ||
+      typeof value.online !== 'boolean'
+    )
+      return invalid()
+    if (
+      value.lastSeenAt != null &&
+      (typeof value.lastSeenAt !== 'string' || !Number.isFinite(Date.parse(value.lastSeenAt)))
+    )
+      return invalid()
+    return {
+      researcherId: value.researcherId,
+      name: value.name,
+      online: value.online,
+      ...(value.lastSeenAt == null ? {} : { lastSeenAt: value.lastSeenAt }),
+    }
+  })
+  const messages = result.messages.map((value): import('./models').ActivityItem => {
+    if (
+      typeof value.id !== 'string' ||
+      typeof value.senderId !== 'string' ||
+      typeof value.recipientId !== 'string' ||
+      (value.kind !== 'MESSAGE' && value.kind !== 'REQUEST' && value.kind !== 'RESPONSE') ||
+      typeof value.urgent !== 'boolean' ||
+      typeof value.createdAt !== 'string' ||
+      !Number.isFinite(Date.parse(value.createdAt))
+    )
+      return invalid()
+    if (
+      value.deliveredAt != null &&
+      (typeof value.deliveredAt !== 'string' || !Number.isFinite(Date.parse(value.deliveredAt)))
+    )
+      return invalid()
+    if (
+      value.acknowledgedAt != null &&
+      (typeof value.acknowledgedAt !== 'string' ||
+        !Number.isFinite(Date.parse(value.acknowledgedAt)))
+    )
+      return invalid()
+    if (value.replyTo != null && typeof value.replyTo !== 'string') return invalid()
+    return {
+      id: value.id,
+      senderId: value.senderId,
+      recipientId: value.recipientId,
+      kind: value.kind,
+      urgent: value.urgent,
+      createdAt: value.createdAt,
+      ...(value.deliveredAt == null ? {} : { deliveredAt: value.deliveredAt }),
+      ...(value.acknowledgedAt == null ? {} : { acknowledgedAt: value.acknowledgedAt }),
+      ...(value.replyTo == null ? {} : { replyTo: value.replyTo }),
+    }
+  })
+  return { participants, messages }
 }

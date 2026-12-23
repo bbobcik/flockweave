@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="communication-1" author="flockweave">
+        <createTable tableName="fw_communication">
+            <column name="id" type="uuid"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="project_id" type="uuid"><constraints nullable="false" referencedTableName="fw_project" referencedColumnNames="id" foreignKeyName="fk_comm_project"/></column>
+            <column name="client_id" type="uuid"><constraints nullable="false"/></column>
+            <column name="sender_id" type="uuid"><constraints nullable="false" referencedTableName="fw_researcher" referencedColumnNames="id" foreignKeyName="fk_comm_sender"/></column>
+            <column name="recipient_id" type="uuid"><constraints nullable="false" referencedTableName="fw_researcher" referencedColumnNames="id" foreignKeyName="fk_comm_recipient"/></column>
+            <column name="kind" type="varchar(255)"><constraints nullable="false"/></column>
+            <column name="urgent" type="boolean"><constraints nullable="false"/></column>
+            <column name="body" type="varchar(10000)"><constraints nullable="false"/></column>
+            <column name="created_at" type="timestamp with time zone"><constraints nullable="false"/></column>
+            <column name="delivered_at" type="timestamp with time zone"/>
+            <column name="acknowledged_at" type="timestamp with time zone"/>
+            <column name="reply_to" type="uuid"/>
+            <column name="version" type="bigint"><constraints nullable="false"/></column>
+        </createTable>
+        <addUniqueConstraint tableName="fw_communication" columnNames="project_id,sender_id,client_id" constraintName="uq_communication_client"/>
+    </changeSet>
+</databaseChangeLog>

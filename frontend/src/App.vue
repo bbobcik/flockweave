@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import EnrollmentView from './EnrollmentView.vue'
+import ActivityView from './ActivityView.vue'
 import * as api from './api'
 import type { Enrollment, Named, Project, Session } from './models'
 
@@ -220,6 +221,7 @@ onMounted(initialize)
           ><button :disabled="busy">{{ t.addMember }}</button>
         </form>
       </section>
+      <ActivityView v-if="loaded" :projects="projects" />
       <EnrollmentView
         v-if="loaded"
         :enrollments="enrollments"

@@ -7,3 +7,7 @@ databaseChangeLog:
       file: db/changelog/enrollment.xml
   - include:
       file: db/changelog/decisions.xml
+  - include:
+      file: db/changelog/communication.xml
+  - include:
+      file: db/changelog/presence.xml

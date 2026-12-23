@@ -46,3 +46,50 @@ test('approves a paired request and revokes a session', async ({ page }) => {
   await session.getByRole('button', { name: 'Revoke' }).click()
   await expect(session).toContainText('Revoked')
 })
+
+test('shows project communication activity', async ({ page }) => {
+  await page.route('**/api/**', async (route) => {
+    const path = new URL(route.request().url()).pathname
+    let body: unknown = []
+    if (path === '/api/operator') body = { authenticated: true, csrfToken: 'test-token' }
+    if (path === '/api/projects') body = [{ id: 'p', name: 'Red', researcherIds: ['a', 'b'] }]
+    if (path === '/api/projects/p/activity')
+      body = {
+        participants: [
+          { researcherId: 'a', name: 'A', online: true },
+          { researcherId: 'b', name: 'B', online: false },
+        ],
+        messages: [
+          {
+            id: 'request',
+            senderId: 'a',
+            recipientId: 'b',
+            kind: 'REQUEST',
+            urgent: true,
+            createdAt: '2026-01-01T10:00:00Z',
+          },
+          {
+            id: 'response',
+            senderId: 'b',
+            recipientId: 'a',
+            kind: 'RESPONSE',
+            urgent: false,
+            createdAt: '2026-01-01T10:01:00Z',
+            replyTo: 'request',
+            deliveredAt: '2026-01-01T10:02:00Z',
+          },
+        ],
+      }
+    await route.fulfill({ json: body })
+  })
+  await page.goto('/')
+  const activity = page.locator('section').filter({ hasText: 'Communication activity' })
+  await activity.getByLabel('Project').selectOption('p')
+  await expect(activity).toContainText('Online')
+  await expect(activity).toContainText('Pending delivery')
+  await expect(activity).toContainText('Delivered')
+  await expect(activity.getByRole('link', { name: 'Response to request' })).toHaveAttribute(
+    'href',
+    '#activity-request',
+  )
+})

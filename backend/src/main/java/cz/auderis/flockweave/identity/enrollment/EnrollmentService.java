@@ -4,6 +4,7 @@ import cz.auderis.flockweave.organization.ProjectService;
 import jakarta.persistence.EntityManager;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -31,8 +32,14 @@ public class EnrollmentService {
     private final ProjectService projects;
     private final Clock clock;
     private final EntityManager entities;
+    private final ApplicationEventPublisher events;
 
-    EnrollmentService(EnrollmentRepository repository, ProjectService projects, Clock clock, EntityManager entities) {
+    /** Invalidate live presence when a grant ends. */
+    public record Revoked(UUID projectId) {}
+
+    EnrollmentService(EnrollmentRepository repository, ProjectService projects, Clock clock, EntityManager entities,
+            ApplicationEventPublisher events) {
+        this.events = events;
         this.entities = entities;
         this.repository = repository;
         this.projects = projects;
@@ -85,6 +92,7 @@ public class EnrollmentService {
         if (!target.revoked()) {
             target.revoke(clock.instant());
             recordDecision(target, "REV");
+            events.publishEvent(new Revoked(target.project()));
             LOG.info("Operator revoked session {}", id);
         }
     }
@@ -95,6 +103,7 @@ public class EnrollmentService {
                 event.projectId(), event.researcherId())) {
             target.revoke(clock.instant());
             recordDecision(target, "REM");
+            events.publishEvent(new Revoked(target.project()));
         }
     }
 
@@ -109,6 +118,24 @@ public class EnrollmentService {
         return repository.findByCredential(digest(token))
                 .flatMap(row -> projects.findMembership(row.project(), row.researcher())
                         .map(project -> new Access(row.id(), project.id(), row.researcher(), project.name())));
+    }
+
+    /** Reports whether an operator should count a session as present. */
+    @Transactional(readOnly = true)
+    public boolean isActive(UUID sessionId) {
+        return repository.findById(sessionId).filter(Enrollment::active).isPresent();
+    }
+
+    /** Rechecks authority after a wait or reconnect without retaining bearer tokens. */
+    @Transactional(readOnly = true)
+    public void requireActive(Access access) {
+        final Enrollment grant = repository.findById(access.id())
+                .filter(Enrollment::active)
+                .filter(row -> row.project().equals(access.projectId()) && row.researcher().equals(access.researcherId()))
+                .orElseThrow(() -> new IllegalArgumentException("Session unavailable"));
+        if (projects.findMembership(grant.project(), grant.researcher()).isEmpty()) {
+            throw new IllegalArgumentException("Membership unavailable");
+        }
     }
 
     private void requireMembership(UUID project, UUID researcher) {

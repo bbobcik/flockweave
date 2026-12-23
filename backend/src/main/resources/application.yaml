@@ -2,7 +2,7 @@ server:
   address: 127.0.0.1
 spring:
   datasource:
-    url: jdbc:h2:file:./data/flockweave
+    url: jdbc:h2:file:./data/flockweave;WRITE_DELAY=0
     username: sa
     password: ""
   jpa:

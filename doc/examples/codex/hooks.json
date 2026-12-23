@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "flockweave",
+            "tool": "check_notifications",
+            "input": {},
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  }
+}

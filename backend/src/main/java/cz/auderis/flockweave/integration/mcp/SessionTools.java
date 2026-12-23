@@ -25,7 +25,7 @@ import java.util.function.Function;
 
 @Configuration(proxyBeanMethods = false)
 class SessionTools {
-    private static final String ACCESS = Access.class.getName();
+    static final String ACCESS = Access.class.getName();
 
     @Bean
     @Order(1)
@@ -66,15 +66,16 @@ class SessionTools {
 
     @Bean
     McpStatelessSyncServer sessionServer(ServletRegistrationBean<HttpServletStatelessServerTransport> registration,
-            JsonMapper mapper) {
+            JsonMapper mapper, CommunicationTools communication) {
         return McpServer.sync(registration.getServlet())
-                .serverInfo("flockweave", "0.1.0")
+                .serverInfo("flockweave", "0.2.0")
                 .capabilities(McpSchema.ServerCapabilities.builder().tools(false).build())
                 .tools(tool("session_info", "Read the current session and scope", mapper, access ->
                                 Map.of("sessionId", access.id(), "researcherId", access.researcherId(),
-                                        "projectId", access.projectId(), "capabilities", List.of("session_info", "list_projects"))),
+                                        "projectId", access.projectId(), "capabilities", communication.capabilities())),
                         tool("list_projects", "List projects visible to this session", mapper, access ->
                                 List.of(Map.of("id", access.projectId(), "name", access.projectName()))))
+                .tools(communication.tools())
                 .build();
     }
 
