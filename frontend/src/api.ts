@@ -73,14 +73,17 @@ async function call<T>(action: () => PromiseLike<T>): Promise<T> {
     throw new Error('The request failed. Refresh and try again.')
   }
 }
-export async function operator(): Promise<boolean> {
+export type Access = 'guest' | 'setup' | 'admin'
+export async function operator(): Promise<Access> {
   const state = await call(() => OperatorControllerService.operator())
   if (typeof state.authenticated !== 'boolean' || typeof state.csrfToken !== 'string')
     return invalid()
   token = state.csrfToken
-  return state.authenticated
+  if (!state.authenticated) return 'guest'
+  if (typeof state.passwordChangeRequired !== 'boolean') return invalid()
+  return state.passwordChangeRequired ? 'setup' : 'admin'
 }
-export async function login(username: string, password: string): Promise<void> {
+export async function login(username: string, password: string): Promise<Access> {
   const response = await fetch('/login', {
     method: 'POST',
     credentials: 'same-origin',
@@ -88,6 +91,14 @@ export async function login(username: string, password: string): Promise<void> {
     body: new URLSearchParams({ username, password }),
   })
   if (!response.ok) throw new Error('Sign in failed. Check your credentials and try again.')
+  return operator()
+}
+export async function changePassword(password: string): Promise<void> {
+  try {
+    await OperatorControllerService.changePassword({ password })
+  } catch {
+    throw new Error('Cannot change password. Choose a different password or sign in again.')
+  }
   await operator()
 }
 export async function logout(): Promise<void> {

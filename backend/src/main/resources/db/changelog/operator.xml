@@ -8,4 +8,11 @@
             <column name="password_hash" type="VARCHAR(255)"><constraints nullable="false"/></column>
         </createTable>
     </changeSet>
+    <changeSet id="operator-2" author="flockweave">
+        <addColumn tableName="operator_account">
+            <column name="temporary_password" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
 </databaseChangeLog>

@@ -12,6 +12,7 @@ import java.util.UUID;
 import java.util.concurrent.Executors;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest
 class OperatorBootstrapTest {
@@ -21,6 +22,29 @@ class OperatorBootstrapTest {
     private OperatorRepository operators;
     @Autowired
     private PasswordEncoder encoder;
+
+    @Test
+    void shouldLeaveStandaloneAccountUninitializedWithoutFile() throws Exception {
+        // Given
+        operators.deleteAll();
+
+        // When
+        bootstrap.bootstrap();
+
+        // Then
+        assertThat(operators.count()).isZero();
+    }
+
+    @Test
+    void shouldNeverFallBackToGeneratedPasswordForBrokenFile(@TempDir Path home) {
+        // Given
+        operators.deleteAll();
+        final OperatorBootstrap setup = new OperatorBootstrap(operators, encoder, home.resolve("missing").toString(), true);
+
+        // When / Then
+        assertThatThrownBy(setup::bootstrap).isInstanceOf(java.io.IOException.class);
+        assertThat(operators.count()).isZero();
+    }
 
     @Test
     void shouldKeepOneAccountWhenFirstRunsCompete(@TempDir Path directory) throws Exception {
@@ -37,6 +61,7 @@ class OperatorBootstrapTest {
         }
         final String stored = operators.findById(1).orElseThrow().passwordHash();
         assertThat(operators.count()).isEqualTo(1);
+        assertThat(operators.findById(1).orElseThrow().temporary()).isFalse();
         assertThat(encoder.matches(first, stored) ^ encoder.matches(second, stored)).isTrue();
         bootstrap.initialize(firstFile);
         assertThat(operators.findById(1).orElseThrow().passwordHash()).isEqualTo(stored);

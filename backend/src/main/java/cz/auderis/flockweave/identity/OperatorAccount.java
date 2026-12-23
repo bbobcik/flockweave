@@ -3,7 +3,10 @@ package cz.auderis.flockweave.identity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.PostLoad;
+import jakarta.persistence.PostPersist;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import org.springframework.data.domain.Persistable;
 
 /** The one local operator account. */
@@ -16,13 +19,25 @@ public class OperatorAccount implements Persistable<Integer> {
     @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
 
+    @Column(name = "temporary_password", nullable = false)
+    private boolean temporary;
+
+    @Transient
+    private boolean newAccount = true;
+
     /** For Hibernate. */
     protected OperatorAccount() {
     }
 
-    OperatorAccount(String passwordHash) {
+    OperatorAccount(String passwordHash, boolean temporary) {
         this.id = 1;
         this.passwordHash = passwordHash;
+        this.temporary = temporary;
+    }
+
+    /** Whether the operator must replace a generated password. */
+    public boolean temporary() {
+        return temporary;
     }
 
     @Override
@@ -32,7 +47,13 @@ public class OperatorAccount implements Persistable<Integer> {
 
     @Override
     public boolean isNew() {
-        return true;
+        return newAccount;
+    }
+
+    @PostLoad
+    @PostPersist
+    void markStored() {
+        newAccount = false;
     }
 
     /** Returns the encoded password. */

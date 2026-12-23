@@ -5,4 +5,5 @@
 export type OperatorStatus = {
   authenticated?: boolean
   csrfToken?: string
+  passwordChangeRequired?: boolean
 }

@@ -6,6 +6,7 @@ import * as api from '../api'
 vi.mock('../api', () => ({
   operator: vi.fn<typeof api.operator>(),
   login: vi.fn<typeof api.login>(),
+  changePassword: vi.fn<typeof api.changePassword>(),
   logout: vi.fn<typeof api.logout>(),
   listProjects: vi.fn<typeof api.listProjects>(),
   listResearchers: vi.fn<typeof api.listResearchers>(),
@@ -21,13 +22,29 @@ vi.mock('../api', () => ({
 describe('operator workflow', () => {
   beforeEach(() => {
     vi.resetAllMocks()
-    vi.mocked(api.operator).mockResolvedValue(true)
+    vi.mocked(api.operator).mockResolvedValue('admin')
     vi.mocked(api.listProjects).mockResolvedValue([{ id: 'p', name: 'Red', researcherIds: ['r'] }])
     vi.mocked(api.listResearchers).mockResolvedValue([{ id: 'r', name: 'A' }])
     vi.mocked(api.listEnrollments).mockResolvedValue([
       { id: 'pairing', label: 'Codex', expiresAt: '2099-01-01T00:00:00Z' },
     ])
     vi.mocked(api.listSessions).mockResolvedValue([])
+  })
+  it('keeps administration closed until the operator signs in with the replacement', async () => {
+    vi.mocked(api.operator).mockResolvedValue('setup')
+    const wrapper = mount(App)
+    await flushPromises()
+    const inputs = wrapper.findAll('input')
+    await inputs[0]!.setValue('first-password')
+    await inputs[1]!.setValue('another-password')
+    await wrapper.get('form').trigger('submit')
+    expect(api.changePassword).not.toHaveBeenCalled()
+    await inputs[1]!.setValue('first-password')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(api.changePassword).toHaveBeenCalledWith('first-password')
+    expect(api.listProjects).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('Sign in')
   })
   it('shows the current members alongside their project', async () => {
     const wrapper = mount(App)

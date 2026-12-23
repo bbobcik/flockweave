@@ -6,7 +6,8 @@ test('approves a paired request and revokes a session', async ({ page }) => {
   await page.route('**/api/**', async (route) => {
     const path = new URL(route.request().url()).pathname
     let body: unknown = []
-    if (path === '/api/operator') body = { authenticated: true, csrfToken: 'test-token' }
+    if (path === '/api/operator')
+      body = { authenticated: true, csrfToken: 'test-token', passwordChangeRequired: false }
     if (path === '/api/projects') body = [{ id: 'p', name: 'Red', researcherIds: ['r'] }]
     if (path === '/api/researchers') body = [{ id: 'r', name: 'A' }]
     if (path === '/api/enrollments')
@@ -51,7 +52,8 @@ test('shows project communication activity', async ({ page }) => {
   await page.route('**/api/**', async (route) => {
     const path = new URL(route.request().url()).pathname
     let body: unknown = []
-    if (path === '/api/operator') body = { authenticated: true, csrfToken: 'test-token' }
+    if (path === '/api/operator')
+      body = { authenticated: true, csrfToken: 'test-token', passwordChangeRequired: false }
     if (path === '/api/projects') body = [{ id: 'p', name: 'Red', researcherIds: ['a', 'b'] }]
     if (path === '/api/projects/p/activity')
       body = {

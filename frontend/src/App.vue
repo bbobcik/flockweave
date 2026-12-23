@@ -1,11 +1,15 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import EnrollmentView from './EnrollmentView.vue'
 import ActivityView from './ActivityView.vue'
 import * as api from './api'
 import type { Enrollment, Named, Project, Session } from './models'
 
-const authenticated = ref(false),
+const access = ref<api.Access>('guest'),
+  authenticated = computed(() => access.value !== 'guest'),
+  replacement = ref(''),
+  confirmation = ref(''),
+  changed = ref(false),
   loading = ref(true),
   loaded = ref(false),
   busy = ref(false),
@@ -26,6 +30,11 @@ const t = {
   signOut: 'Sign out',
   username: 'Username',
   password: 'Password',
+  change: 'Change password',
+  help: 'Replace the initial password before opening the dashboard. Use at least 12 characters and at most 72 UTF-8 bytes.',
+  replacement: 'New password',
+  confirmation: 'Confirm new password',
+  changed: 'Password changed. Sign in with your new password.',
   projects: 'Projects',
   researchers: 'Researchers',
   name: 'Name',
@@ -70,22 +79,35 @@ async function run(action: () => Promise<void>): Promise<void> {
 }
 async function initialize(): Promise<void> {
   await run(async function () {
-    authenticated.value = await api.operator()
-    if (authenticated.value) await refresh()
+    access.value = await api.operator()
+    if (access.value === 'admin') await refresh()
   })
 }
 async function signIn(): Promise<void> {
   await run(async function () {
-    await api.login(username.value, password.value)
+    access.value = await api.login(username.value, password.value)
     password.value = ''
-    authenticated.value = true
-    await refresh()
+    changed.value = false
+    if (access.value === 'admin') await refresh()
+  })
+}
+async function changePassword(): Promise<void> {
+  await run(async function () {
+    if (confirmation.value !== replacement.value)
+      throw new Error('Passwords do not match. Enter the same password twice.')
+    await api.changePassword(replacement.value)
+    replacement.value = ''
+    confirmation.value = ''
+    access.value = 'guest'
+    changed.value = true
   })
 }
 async function signOut(): Promise<void> {
   await run(async function () {
     await api.logout()
-    authenticated.value = false
+    access.value = 'guest'
+    replacement.value = ''
+    confirmation.value = ''
     loaded.value = false
   })
 }
@@ -145,13 +167,14 @@ onMounted(initialize)
     </h1>
     <button v-if="authenticated" :disabled="busy" @click="signOut">{{ t.signOut }}</button>
   </header>
-  <main :class="{ dashboard: authenticated }">
+  <main :class="{ dashboard: access === 'admin' }">
     <p v-if="loading">{{ t.loading }}</p>
     <p v-if="error" class="error" role="alert">
       {{ error }} <button v-if="!authenticated" @click="initialize">{{ t.retry }}</button>
     </p>
     <section v-if="!loading && !authenticated">
       <h2>{{ t.signIn }}</h2>
+      <p v-if="changed" role="status">{{ t.changed }}</p>
       <form @submit.prevent="signIn">
         <label>{{ t.username }}<input v-model="username" autocomplete="username" required /></label
         ><label
@@ -164,7 +187,27 @@ onMounted(initialize)
         ><button :disabled="busy">{{ t.signIn }}</button>
       </form>
     </section>
-    <template v-if="authenticated">
+    <section v-if="access === 'setup'">
+      <h2>{{ t.change }}</h2>
+      <p>{{ t.help }}</p>
+      <form @submit.prevent="changePassword">
+        <label
+          >{{ t.replacement
+          }}<input
+            v-model="replacement"
+            type="password"
+            autocomplete="new-password"
+            required
+            minlength="12"
+        /></label>
+        <label
+          >{{ t.confirmation
+          }}<input v-model="confirmation" type="password" autocomplete="new-password" required
+        /></label>
+        <button :disabled="busy">{{ t.change }}</button>
+      </form>
+    </section>
+    <template v-if="access === 'admin'">
       <div class="toolbar">
         <strong>{{ t.console }}</strong>
         <button :disabled="busy" @click="run(refresh)">{{ t.refresh }}</button>

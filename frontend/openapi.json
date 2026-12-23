@@ -165,6 +165,29 @@
         }
       }
     },
+    "/api/operator/password": {
+      "post": {
+        "tags": [
+          "operator-controller"
+        ],
+        "operationId": "changePassword",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/enrollments/{id}/approve": {
       "post": {
         "tags": [
@@ -422,6 +445,14 @@
           "researcherId"
         ]
       },
+      "PasswordRequest": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string"
+          }
+        }
+      },
       "Approval": {
         "type": "object",
         "properties": {
@@ -649,6 +680,9 @@
           },
           "csrfToken": {
             "type": "string"
+          },
+          "passwordChangeRequired": {
+            "type": "boolean"
           }
         }
       },

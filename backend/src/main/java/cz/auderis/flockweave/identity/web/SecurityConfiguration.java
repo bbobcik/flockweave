@@ -28,7 +28,8 @@ public class SecurityConfiguration {
     public UserDetailsService operatorDetails(OperatorRepository operators) {
         return username -> operators.findById(1)
                 .filter(account -> "operator".equals(username))
-                .map(account -> User.withUsername("operator").password(account.passwordHash()).roles("ADMIN").build())
+                .map(account -> User.withUsername("operator").password(account.passwordHash())
+                        .roles(account.temporary() ? "SETUP" : "ADMIN").build())
                 .orElseThrow(() -> new UsernameNotFoundException("Invalid credentials"));
     }
 
@@ -37,6 +38,7 @@ public class SecurityConfiguration {
     public SecurityFilterChain browserSecurity(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(authorize -> authorize
                 .requestMatchers("/api/operator").permitAll()
+                .requestMatchers("/api/operator/password").hasRole("SETUP")
                 .requestMatchers("/api/**", "/v3/api-docs/**", "/actuator/**").hasRole("ADMIN")
                 .anyRequest().permitAll());
         http.formLogin(login -> login
