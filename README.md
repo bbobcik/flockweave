@@ -45,7 +45,7 @@ On first start set `FLOCKWEAVE_BOOTSTRAP_PASSWORD_FILE` to the absolute path of 
 Start the executable JAR with Java 25.
 
 ```sh
-java -jar backend/build/libs/backend-0.4.0-SNAPSHOT.jar
+java -jar backend/build/libs/backend-0.5.0-SNAPSHOT.jar
 ```
 
 Open [the dashboard](http://127.0.0.1:8080/) and sign in as `operator`.
@@ -157,6 +157,24 @@ Pin managed evidence with `versionId` and a logical prerequisite with `premiseId
 Use `search_findings` to locate versions by category or text.
 The author or lead can append a revision using the current revision's ID as `previousId`.
 Older statements and their evidence remain accessible.
+
+## Release a brief for review
+
+Set `limited` to true when creating an investigation to start with a lead-only audience.
+The lead can grant and remove personal access through `set_audience`.
+The operator dashboard shows only project-wide investigations.
+Select a project to inspect task history, deadlines, revision evidence and decisions.
+Use **Refresh investigations** after a change.
+
+For a limited review, use `release_brief` with the revision ID, reviewer ID and a self-contained question.
+Only the supplied question goes to that reviewer.
+Check its text for private details before release.
+The reviewer uses `list_briefs` and `assess_brief` to record an objection or supporting assessment.
+Having a limited brief does not establish prior independence.
+The lead uses `decide_revision` to record a rationale and an operational verdict.
+The reviewer can see the verdict for the released version.
+Use `review_history` inside the investigation to inspect the rationale, individual assessments and paths to disputed premises.
+A revised finding starts without a decision.
 
 ## Auderis libraries
 

@@ -73,7 +73,7 @@ interface ResearchTools {
         return switch (key) {
             case "priority" -> Map.of("type", "integer", "minimum", 0, "maximum", 100);
             case "checkpointMinutes" -> Map.of("type", "integer", "minimum", 1, "maximum", 10080);
-            case "finished", "costly" -> Map.of("type", "boolean");
+            case "finished", "costly", "limited", "grant", "objection", "accepted" -> Map.of("type", "boolean");
             default -> Map.of("type", "string", "minLength", 1);
         };
     }

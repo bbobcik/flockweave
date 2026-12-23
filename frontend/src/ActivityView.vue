@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { projectActivity } from './api'
+import SupervisionView from './SupervisionView.vue'
 import type { Activity, ActivityItem, Project } from './models'
 
 defineProps<{ projects: Project[] }>()
@@ -165,6 +166,7 @@ onUnmounted(() => {
         </ol>
       </div>
     </div>
+    <SupervisionView v-if="selected" :project-id="selected" />
   </section>
 </template>
 <style scoped>

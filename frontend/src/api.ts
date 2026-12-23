@@ -5,6 +5,7 @@ import {
   OperatorControllerService,
   ProjectControllerService,
   ResearcherControllerService,
+  SupervisionControllerService,
 } from './api/generated'
 import type { Enrollment, Named, Project, Session } from './models'
 
@@ -126,6 +127,49 @@ export async function revoke(id: string): Promise<void> {
   await call(() => EnrollmentControllerService.revokeSession(id))
 }
 
+function stringValue(value: unknown): string {
+  return typeof value === 'string' ? value : invalid()
+}
+function integerValue(value: unknown): number {
+  return typeof value === 'number' && Number.isInteger(value) ? value : invalid()
+}
+export async function supervision(projectId: string): Promise<import('./models').Mandate[]> {
+  const result = await call(() => SupervisionControllerService.supervision(projectId))
+  if (!Array.isArray(result)) return invalid()
+  return result.map((item) => {
+    if (!Array.isArray(item.tasks) || !Array.isArray(item.findings)) return invalid()
+    return {
+      id: stringValue(item.id),
+      title: stringValue(item.title),
+      objective: stringValue(item.objective),
+      lead: stringValue(item.lead),
+      tasks: item.tasks.map((task) => {
+        if (typeof task.escalated !== 'boolean' || !Array.isArray(task.history)) return invalid()
+        return {
+          id: stringValue(task.id),
+          title: stringValue(task.title),
+          state: stringValue(task.state),
+          priority: integerValue(task.priority),
+          holder: stringValue(task.holder),
+          escalated: task.escalated,
+          history: task.history.map(stringValue),
+          ...(task.checkpointAt == null ? {} : { checkpointAt: stringValue(task.checkpointAt) }),
+        }
+      }),
+      findings: item.findings.map((finding) => ({
+        id: stringValue(finding.id),
+        statement: stringValue(finding.statement),
+        scope: stringValue(finding.scope),
+        category: stringValue(finding.category),
+        number: integerValue(finding.number),
+        provenance: stringValue(finding.provenance),
+        decision: stringValue(finding.decision),
+        objections: integerValue(finding.objections),
+        evidence: stringValue(finding.evidence),
+      })),
+    }
+  })
+}
 export async function projectActivity(projectId: string): Promise<import('./models').Activity> {
   const result = await call(() => ActivityControllerService.projectActivity(projectId))
   if (!Array.isArray(result.participants) || !Array.isArray(result.messages)) return invalid()

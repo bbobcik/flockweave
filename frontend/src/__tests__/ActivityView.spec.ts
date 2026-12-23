@@ -3,7 +3,10 @@ import { describe, expect, it, vi } from 'vitest'
 import ActivityView from '../ActivityView.vue'
 import * as api from '../api'
 
-vi.mock('../api', () => ({ projectActivity: vi.fn<typeof api.projectActivity>() }))
+vi.mock('../api', () => ({
+  projectActivity: vi.fn<typeof api.projectActivity>(),
+  supervision: vi.fn<typeof api.supervision>().mockResolvedValue([]),
+}))
 describe('activity monitoring', () => {
   it('shows presence, delivery and linked responses', async () => {
     vi.mocked(api.projectActivity).mockResolvedValue({

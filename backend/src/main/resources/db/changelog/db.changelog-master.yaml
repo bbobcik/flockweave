@@ -17,3 +17,5 @@ databaseChangeLog:
       file: db/changelog/knowledge.xml
   - include:
       file: db/changelog/findings.xml
+  - include:
+      file: db/changelog/review.xml

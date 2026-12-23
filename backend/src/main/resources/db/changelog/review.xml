@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="review-1" author="flockweave">
+        <sql><![CDATA[
+ALTER TABLE fw_investigation ADD limited BOOLEAN DEFAULT FALSE NOT NULL;
+CREATE TABLE fw_audience (
+    investigation_id UUID NOT NULL REFERENCES fw_investigation, researcher_id UUID NOT NULL REFERENCES fw_researcher,
+    PRIMARY KEY(investigation_id, researcher_id)
+);
+CREATE TABLE fw_brief (
+    id UUID PRIMARY KEY, project_id UUID NOT NULL REFERENCES fw_project,
+    revision_id UUID NOT NULL REFERENCES fw_revision, reviewer_id UUID NOT NULL REFERENCES fw_researcher,
+    released_by UUID NOT NULL, session_id UUID NOT NULL, released_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    question VARCHAR(4000) NOT NULL
+);
+CREATE TABLE fw_assessment (
+    id UUID PRIMARY KEY, brief_id UUID NOT NULL REFERENCES fw_brief, author_id UUID NOT NULL,
+    session_id UUID NOT NULL, submitted_at TIMESTAMP WITH TIME ZONE NOT NULL, objection BOOLEAN NOT NULL,
+    reason VARCHAR(4000) NOT NULL
+);
+CREATE TABLE fw_verdict (
+    id UUID PRIMARY KEY, revision_id UUID NOT NULL REFERENCES fw_revision, actor_id UUID NOT NULL,
+    session_id UUID NOT NULL, decided_at TIMESTAMP WITH TIME ZONE NOT NULL, accepted BOOLEAN NOT NULL,
+    rationale VARCHAR(4000) NOT NULL
+);
+CREATE INDEX fw_review_queue ON fw_brief(project_id, reviewer_id);
+        ]]></sql>
+    </changeSet>
+</databaseChangeLog>

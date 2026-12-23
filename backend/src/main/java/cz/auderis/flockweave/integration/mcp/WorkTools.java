@@ -12,7 +12,11 @@ record WorkTools(InvestigationService investigations, TaskService tasks) impleme
     public List<Definition> definitions() {
         return List.of(
                 define("create_investigation", "Open an investigation as its lead",
-                        (a, p) -> investigations.create(a, p.text("title"), p.text("objective")), "title", "objective"),
+                        (a, p) -> investigations.create(a, p.text("title"), p.text("objective"), p.flag("limited")),
+                        "title", "objective", "limited?"),
+                define("set_audience", "Lead grants or removes personal access to a restricted investigation",
+                        (a, p) -> investigations.invite(a, p.id("investigationId"), p.id("researcherId"), p.flag("grant")),
+                        "investigationId", "researcherId", "grant"),
                 define("list_investigations", "List accessible mandates", (a, p) -> investigations.list(a)),
                 define("create_task", "Lead creates exclusive work. Costly tasks need manual release.",
                         (a, p) -> tasks.create(a, p.id("investigationId"), p.text("title"), p.text("description"),
