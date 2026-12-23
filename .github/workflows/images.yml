@@ -46,7 +46,7 @@ jobs:
           docker compose exec -T flockweave test -w /var/lib/flockweave
           docker save "flockweave-release:$VERSION" -o image.tar
           sha256sum image.tar > image.sha256
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: release-image
           path: |
