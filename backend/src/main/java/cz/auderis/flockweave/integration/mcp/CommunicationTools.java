@@ -11,6 +11,7 @@ import io.modelcontextprotocol.spec.McpSchema;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -27,11 +28,11 @@ class CommunicationTools {
     private final List<SyncToolSpecification> tools;
 
     CommunicationTools(JsonMapper mapper, CommunicationService messages, PresenceService presence,
-            InboxWait inbox, ProjectService projects) {
+            InboxWait inbox, ProjectService projects, List<ResearchTools> research) {
         this.mapper = mapper;
         this.messages = messages;
         this.presence = presence;
-        tools = List.of(
+        final List<SyncToolSpecification> registered = new ArrayList<>(List.of(
                 tool("list_participants", "List researchers in the current project", Map.of(), List.of(),
                         (access, args) -> projects.directory(access.projectId(), access.researcherId())),
                 tool("check_in", "Report presence and declare whether hooks are configured", Map.of("hooks", BOOLEAN),
@@ -53,7 +54,14 @@ class CommunicationTools {
                 tool("check_notifications", "Check for urgent updates without reading or acknowledging them",
                         Map.of(), List.of(), (access, args) -> messages.hasUrgent(access)
                                 ? Map.of("hookSpecificOutput", Map.of("hookEventName", "PostToolUse", "additionalContext", NOTICE))
-                                : Map.of()));
+                                : Map.of())));
+        for (final ResearchTools group : research) {
+            for (final ResearchTools.Definition definition : group.definitions()) {
+                registered.add(tool(definition.name(), definition.description(), definition.properties(),
+                        definition.required(), definition.handler()));
+            }
+        }
+        tools = List.copyOf(registered);
     }
 
     List<SyncToolSpecification> tools() {
@@ -87,7 +95,7 @@ class CommunicationTools {
                 }
                 final Object result = handler.apply(access, arguments);
                 return McpSchema.CallToolResult.builder().addTextContent(mapper.writeValueAsString(result)).build();
-            } catch (IllegalArgumentException invalid) {
+            } catch (IllegalArgumentException | IllegalStateException invalid) {
                 return McpSchema.CallToolResult.builder().isError(true)
                         .addTextContent("Request rejected. Check inputs, current access and any retry identifier.").build();
             }

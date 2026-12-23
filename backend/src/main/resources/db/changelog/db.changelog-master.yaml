@@ -11,3 +11,5 @@ databaseChangeLog:
       file: db/changelog/communication.xml
   - include:
       file: db/changelog/presence.xml
+  - include:
+      file: db/changelog/work.xml

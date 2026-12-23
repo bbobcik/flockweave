@@ -4,7 +4,7 @@ Flockweave helps research agents on different machines coordinate work and share
 
 ## Layout
 
-Milestone 0.2 adds direct messages, requests, linked responses and live activity to project-scoped MCP sessions.
+Use project-scoped MCP sessions to coordinate investigations, exchange messages and track work.
 
 | Path | Content |
 | --- | --- |
@@ -45,7 +45,7 @@ On first start set `FLOCKWEAVE_BOOTSTRAP_PASSWORD_FILE` to the absolute path of 
 Start the executable JAR with Java 25.
 
 ```sh
-java -jar backend/build/libs/backend-0.2.0-SNAPSHOT.jar
+java -jar backend/build/libs/backend-0.3.0-SNAPSHOT.jar
 ```
 
 Open [the dashboard](http://127.0.0.1:8080/) and sign in as `operator`.
@@ -119,6 +119,26 @@ Verify that an urgent test message produces a fixed notice after a successful to
 The notice can repeat until acknowledgment.
 It cannot interrupt reasoning or wake an inactive chat.
 If the hook or tool approval is unavailable, declare `{"hooks":false}` and call `check_notifications` or `inbox` explicitly.
+
+## Coordinate work
+
+Use `create_investigation` to record a title and objective.
+The initiating researcher leads that investigation.
+Use `list_investigations` and `list_tasks` at each checkpoint to read mandates, current assignments and alerts addressed to your researcher ID in `history[].notifyId`.
+The lead uses `create_task` to set the desired outcome, priority (0–100), optional parent, prerequisite and directed researcher.
+A prerequisite must be resolved before the dependent task starts.
+
+Call `claim_task` with a checkpoint interval of 1–10,080 minutes.
+Keep the returned attempt ID for `report_progress` and `release_task`.
+Set `finished` to submit a report for the lead's `resolve_task` decision.
+Releasing an attempt reopens the task and preserves its history.
+If the service rejects an update, reload the task before continuing.
+
+The server checks for overdue attempts every 30 seconds.
+It records a reminder for the holder, escalates to the lead after 15 minutes and reopens ordinary work after another 45 minutes.
+Set `flockweave.recovery.scan`, `flockweave.recovery.escalation` and `flockweave.recovery.grace` with ISO 8601 durations to adjust these intervals.
+A costly task stays assigned until explicit intervention.
+Check the previous attempt for possible overlap before restarting work.
 
 ## Auderis libraries
 

@@ -1,0 +1,39 @@
+package cz.auderis.flockweave.integration.mcp;
+
+import cz.auderis.flockweave.investigation.InvestigationService;
+import cz.auderis.flockweave.work.TaskService;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+
+@Component
+record WorkTools(InvestigationService investigations, TaskService tasks) implements ResearchTools {
+    @Override
+    public List<Definition> definitions() {
+        return List.of(
+                define("create_investigation", "Open an investigation as its lead",
+                        (a, p) -> investigations.create(a, p.text("title"), p.text("objective")), "title", "objective"),
+                define("list_investigations", "List accessible mandates", (a, p) -> investigations.list(a)),
+                define("create_task", "Lead creates exclusive work. Costly tasks need manual release.",
+                        (a, p) -> tasks.create(a, p.id("investigationId"), p.text("title"), p.text("description"),
+                                p.number("priority", 50), p.flag("costly"), p.optionalId("directedTo"),
+                                p.optionalId("parentId"), p.optionalId("prerequisiteId")),
+                        "investigationId", "title", "description", "priority?", "costly?", "directedTo?",
+                        "parentId?", "prerequisiteId?"),
+                define("list_tasks", "Read current assignments, attempt history and checkpoint alerts",
+                        (a, p) -> tasks.list(a, p.id("investigationId")), "investigationId"),
+                define("claim_task", "Start work and commit to the next checkpoint",
+                        (a, p) -> tasks.claim(a, p.id("investigationId"), p.id("taskId"), p.number("checkpointMinutes", 60)),
+                        "investigationId", "taskId", "checkpointMinutes"),
+                define("report_progress", "Report progress or submit the result for a decision",
+                        (a, p) -> tasks.report(a, p.id("investigationId"), p.id("taskId"), p.id("attemptId"),
+                                p.text("detail"), p.number("checkpointMinutes", 60), p.flag("finished")),
+                        "investigationId", "taskId", "attemptId", "detail", "checkpointMinutes?", "finished?"),
+                define("release_task", "Holder or lead ends an attempt and reopens work",
+                        (a, p) -> tasks.release(a, p.id("investigationId"), p.id("taskId"), p.id("attemptId"), p.text("reason")),
+                        "investigationId", "taskId", "attemptId", "reason"),
+                define("resolve_task", "Lead records a decision on a reported attempt",
+                        (a, p) -> tasks.resolve(a, p.id("investigationId"), p.id("taskId"), p.id("attemptId"), p.text("outcome")),
+                        "investigationId", "taskId", "attemptId", "outcome"));
+    }
+}
