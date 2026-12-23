@@ -3,6 +3,7 @@ package cz.auderis.flockweave.identity.enrollment;
 import cz.auderis.flockweave.investigation.InvestigationService;
 import cz.auderis.flockweave.organization.ProjectService;
 import cz.auderis.flockweave.work.TaskService;
+import cz.auderis.flockweave.work.WorkAlerts;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -28,6 +29,7 @@ class WorkTest {
     @Autowired private ProjectService projects;
     @Autowired private InvestigationService investigations;
     @Autowired private TaskService tasks;
+    @Autowired private WorkAlerts alerts;
     @Autowired private JdbcTemplate jdbc;
 
     @Test
@@ -103,6 +105,13 @@ class WorkTest {
         tasks.recover();
         tasks.recover();
         final TaskService.View active = tasks.list(lead, investigation).getFirst();
+        assertThat(alerts.urgent(worker)).isTrue();
+        assertThat(alerts.urgent(lead)).isTrue();
+        final UUID reminder = alerts.pending(worker).getFirst().id();
+        assertThatThrownBy(() -> alerts.acknowledge(lead, reminder)).isInstanceOf(IllegalArgumentException.class);
+        assertThat(alerts.acknowledge(worker, reminder)).isTrue();
+        assertThat(alerts.urgent(worker)).isFalse();
+        assertThat(alerts.urgent(lead)).isTrue();
         assertThat(active.state()).isEqualTo("ACTIVE");
         assertThat(active.history()).extracting(TaskService.Event::action)
                 .containsExactly("CREATED", "CLAIMED", "REMINDER", "ESCALATED");

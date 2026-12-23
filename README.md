@@ -45,7 +45,7 @@ On first start set `FLOCKWEAVE_BOOTSTRAP_PASSWORD_FILE` to the absolute path of 
 Start the executable JAR with Java 25.
 
 ```sh
-java -jar backend/build/libs/backend-0.6.0-SNAPSHOT.jar
+java -jar backend/build/libs/backend-1.0.0.jar
 ```
 
 Open [the dashboard](http://127.0.0.1:8080/) and sign in as `operator`.
@@ -117,6 +117,9 @@ Review and merge the [hook example](doc/examples/codex/hooks.json) into the dedi
 Use the MCP server name `flockweave` and review the hook in Codex before trusting it.
 Verify that an urgent test message produces a fixed notice after a successful tool call, then declare `{"hooks":true}` at check-in.
 The notice can repeat until acknowledgment.
+Check both `inbox` and `work_alerts`.
+Use `acknowledge_alert` with the alert ID after reading the relevant task.
+A check-in also returns pending work alerts.
 It cannot interrupt reasoning or wake an inactive chat.
 If the hook or tool approval is unavailable, declare `{"hooks":false}` and call `check_notifications` or `inbox` explicitly.
 
@@ -193,6 +196,49 @@ Personal messages, invitations and assignments stay with their original recipien
 Review outstanding tasks with `list_tasks` and explicitly use `redirect_task` to change priority or assignee.
 Include the active attempt ID to displace it and check for overlap before starting new work.
 
+## Connect Claude Code
+
+Pair a separate session as above.
+Use a dedicated profile with an HTTP MCP configuration such as the following.
+Claude Code expands the environment variable when it loads this file.
+
+```json
+{
+  "mcpServers": {
+    "flockweave": {
+      "type": "http",
+      "url": "http://127.0.0.1:8080/mcp",
+      "headers": { "Authorization": "Bearer ${FLOCKWEAVE_TOKEN}" }
+    }
+  }
+}
+```
+
+Check `session_info` before using the profile and call `check_in` with hooks disabled.
+Use explicit checks at checkpoints.
+Only the Codex hook was tested.
+
+## Offline backup and restore
+
+Stop the service first.
+For the default storage layout, run the following from the repository root in PowerShell 7 or later.
+Choose protected, new directories on a trusted local filesystem.
+
+```powershell
+./tools/Copy-FlockweaveData.ps1 Backup ./data ./backup-01
+./tools/Copy-FlockweaveData.ps1 Restore ./backup-01 ./recovery/data
+```
+
+The backup includes the database, digest-named managed files and a SHA-256 manifest.
+Protect the manifest and backup together against unauthorized modification.
+The script checks file integrity and requires exclusive database access.
+It cannot discover a custom artifact root or infer which files were already missing from the source.
+For custom storage, take a consistent offline copy of both paths and restore both settings.
+After an error, keep the original and retry into a fresh destination.
+Start the restored service from the recovery directory, verify the expected mandates and read the managed evidence before switching over.
+An older backup restores the credentials and revocations from its own point in time.
+Keep the restored instance isolated until you reconcile later access changes.
+
 ## Auderis libraries
 
 The backend consumes [Para](https://github.com/bbobcik/para) and [Pennant](https://github.com/bbobcik/pennant) from Maven Central.
@@ -201,6 +247,7 @@ Flockweave is distributed as an application.
 
 ## Documentation
 
+- [Integrated trial and limitations](doc/2026-12-23-integrated-trial.md) describes the upgrade and restore checks.
 - [Project foundation](doc/adr/0001-project-foundation.md) records the initial stack and its reasons.
 - [Scope and architecture](doc/2026-12-22-flockweave-design.md) defines the milestones.
 - [Session enrollment](doc/adr/0003-session-enrollment.md) explains the credential boundary.

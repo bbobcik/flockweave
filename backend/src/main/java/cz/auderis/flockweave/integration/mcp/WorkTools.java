@@ -2,15 +2,19 @@ package cz.auderis.flockweave.integration.mcp;
 
 import cz.auderis.flockweave.investigation.InvestigationService;
 import cz.auderis.flockweave.work.TaskService;
+import cz.auderis.flockweave.work.WorkAlerts;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 
 @Component
-record WorkTools(InvestigationService investigations, TaskService tasks) implements ResearchTools {
+record WorkTools(InvestigationService investigations, TaskService tasks, WorkAlerts alerts) implements ResearchTools {
     @Override
     public List<Definition> definitions() {
         return List.of(
+                define("work_alerts", "Read pending assignment and recovery notices", (a, p) -> alerts.pending(a)),
+                define("acknowledge_alert", "Confirm receipt without changing assignment or progress",
+                        (a, p) -> alerts.acknowledge(a, p.id("alertId")), "alertId"),
                 define("create_investigation", "Open an investigation as its lead",
                         (a, p) -> investigations.create(a, p.text("title"), p.text("objective"), p.flag("limited")),
                         "title", "objective", "limited?"),

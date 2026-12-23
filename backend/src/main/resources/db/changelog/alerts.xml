@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="alerts-1" author="flockweave">
+        <sql><![CDATA[
+ALTER TABLE fw_work_event ADD alert_id UUID DEFAULT RANDOM_UUID() NOT NULL UNIQUE;
+ALTER TABLE fw_work_event ADD acknowledged_at TIMESTAMP WITH TIME ZONE;
+CREATE INDEX fw_work_alerts ON fw_work_event(notify_id, acknowledged_at);
+        ]]></sql>
+    </changeSet>
+</databaseChangeLog>

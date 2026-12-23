@@ -6,6 +6,7 @@ import cz.auderis.flockweave.communication.InboxWait;
 import cz.auderis.flockweave.communication.Kind;
 import cz.auderis.flockweave.identity.enrollment.EnrollmentService.Access;
 import cz.auderis.flockweave.organization.ProjectService;
+import cz.auderis.flockweave.work.WorkAlerts;
 import io.modelcontextprotocol.server.McpStatelessServerFeatures.SyncToolSpecification;
 import io.modelcontextprotocol.spec.McpSchema;
 import org.springframework.stereotype.Component;
@@ -21,14 +22,14 @@ import java.util.function.BiFunction;
 class CommunicationTools {
     private static final Map<String, String> UUID_FIELD = Map.of("type", "string", "format", "uuid");
     private static final Map<String, String> BOOLEAN = Map.of("type", "boolean");
-    private static final String NOTICE = "Urgent Flockweave update. Read your inbox before continuing.";
+    private static final String NOTICE = "Urgent Flockweave update. Check your inbox and work alerts before continuing.";
     private final JsonMapper mapper;
     private final CommunicationService messages;
     private final PresenceService presence;
     private final List<SyncToolSpecification> tools;
 
     CommunicationTools(JsonMapper mapper, CommunicationService messages, PresenceService presence,
-            InboxWait inbox, ProjectService projects, List<ResearchTools> research) {
+            InboxWait inbox, ProjectService projects, List<ResearchTools> research, WorkAlerts alerts) {
         this.mapper = mapper;
         this.messages = messages;
         this.presence = presence;
@@ -39,7 +40,7 @@ class CommunicationTools {
                         List.of("hooks"), (access, args) -> {
                             final boolean hooks = flag(args, "hooks");
                             presence.checkIn(access, hooks);
-                            return Map.of("hooks", hooks, "maxWaitSeconds", 20);
+                            return Map.of("hooks", hooks, "maxWaitSeconds", 20, "workAlerts", alerts.pending(access));
                         }),
                 tool("send_message", "Send once per clientId. Responses require the original request in replyTo.",
                         Map.of("clientId", UUID_FIELD, "recipientId", UUID_FIELD, "replyTo", UUID_FIELD,
@@ -52,7 +53,7 @@ class CommunicationTools {
                 tool("acknowledge", "Confirm receipt without accepting responsibility", Map.of("messageId", UUID_FIELD),
                         List.of("messageId"), (access, args) -> messages.acknowledge(access, id(args, "messageId"))),
                 tool("check_notifications", "Check for urgent updates without reading or acknowledging them",
-                        Map.of(), List.of(), (access, args) -> messages.hasUrgent(access)
+                        Map.of(), List.of(), (access, args) -> messages.hasUrgent(access) || alerts.urgent(access)
                                 ? Map.of("hookSpecificOutput", Map.of("hookEventName", "PostToolUse", "additionalContext", NOTICE))
                                 : Map.of())));
         for (final ResearchTools group : research) {
