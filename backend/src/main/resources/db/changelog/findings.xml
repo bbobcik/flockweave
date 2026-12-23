@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="findings-1" author="flockweave">
+        <sql><![CDATA[
+CREATE TABLE fw_revision (
+    id UUID PRIMARY KEY, investigation_id UUID NOT NULL REFERENCES fw_investigation,
+    finding_id UUID NOT NULL, revision_number INT NOT NULL,
+    author_id UUID NOT NULL, session_id UUID NOT NULL, created_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    category VARCHAR(100) NOT NULL, statement VARCHAR(4000) NOT NULL, scope VARCHAR(4000) NOT NULL,
+    provenance VARCHAR(4000) NOT NULL, version_id UUID REFERENCES fw_artifact_version,
+    premise_id UUID REFERENCES fw_revision, UNIQUE(finding_id, revision_number)
+);
+CREATE INDEX fw_revision_scope ON fw_revision(investigation_id, created_at);
+        ]]></sql>
+    </changeSet>
+</databaseChangeLog>

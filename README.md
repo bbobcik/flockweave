@@ -45,7 +45,7 @@ On first start set `FLOCKWEAVE_BOOTSTRAP_PASSWORD_FILE` to the absolute path of 
 Start the executable JAR with Java 25.
 
 ```sh
-java -jar backend/build/libs/backend-0.3.0-SNAPSHOT.jar
+java -jar backend/build/libs/backend-0.4.0-SNAPSHOT.jar
 ```
 
 Open [the dashboard](http://127.0.0.1:8080/) and sign in as `operator`.
@@ -139,6 +139,24 @@ It records a reminder for the holder, escalates to the lead after 15 minutes and
 Set `flockweave.recovery.scan`, `flockweave.recovery.escalation` and `flockweave.recovery.grace` with ISO 8601 durations to adjust these intervals.
 A costly task stays assigned until explicit intervention.
 Check the previous attempt for possible overlap before restarting work.
+
+## Share evidence and findings
+
+Use `store_artifact` with an investigation ID, a name and base64 content (up to 14 million encoded characters).
+For a replacement, include the stable artifact ID.
+Use `list_artifacts` and `read_artifact` with a specific version ID to inspect earlier evidence.
+Every read checks the SHA-256 digest.
+Back up the H2 database and `data/artifacts` together while the service is stopped.
+Configure the directory with `flockweave.artifacts.root` and the logical allowance per investigation with `flockweave.artifacts.quota-bytes` (100 MiB by default).
+All versions count against this limit, including identical uploads.
+Versions are retained indefinitely.
+
+Use `publish_finding` with a category, statement, scope and provenance.
+Include repository, commit and path in provenance for external work.
+Pin managed evidence with `versionId` and a logical prerequisite with `premiseId`.
+Use `search_findings` to locate versions by category or text.
+The author or lead can append a revision using the current revision's ID as `previousId`.
+Older statements and their evidence remain accessible.
 
 ## Auderis libraries
 

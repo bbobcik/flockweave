@@ -13,3 +13,7 @@ databaseChangeLog:
       file: db/changelog/presence.xml
   - include:
       file: db/changelog/work.xml
+  - include:
+      file: db/changelog/knowledge.xml
+  - include:
+      file: db/changelog/findings.xml

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="knowledge-artifact-1" author="flockweave">
+        <createTable tableName="fw_artifact_version">
+            <column name="id" type="uuid"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="investigation_id" type="uuid"><constraints nullable="false" referencedTableName="fw_investigation" referencedColumnNames="id" foreignKeyName="fk_artifact_investigation"/></column>
+            <column name="artifact_id" type="uuid"><constraints nullable="false"/></column>
+            <column name="name" type="varchar(255)"><constraints nullable="false"/></column>
+            <column name="digest" type="varchar(64)"><constraints nullable="false"/></column>
+            <column name="size" type="bigint"><constraints nullable="false"/></column>
+            <column name="author_id" type="uuid"><constraints nullable="false"/></column>
+            <column name="session_id" type="uuid"><constraints nullable="false"/></column>
+            <column name="created_at" type="timestamp with time zone"><constraints nullable="false"/></column>
+        </createTable>
+    </changeSet>
+</databaseChangeLog>
